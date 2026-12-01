@@ -1,0 +1,24 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": {
+    "Id": "io.github.nagata1634.koma.market",
+    "Name": "Koma Market",
+    "Name[ja]": "コマの市況",
+    "Description": "Exchange rates (no key) and, with your own key, ETFs that follow stock indices. Values only, no advice",
+    "Description[ja]": "為替（鍵なし）と、自分の鍵を入れた人だけ指数連動 ETF。値だけで、助言はしない",
+    "Icon": "office-chart-line",
+    "Category": "Online Services",
+    "License": "MIT",
+    "Version": "0.1"
+  },
+  "X-Plasma-API-Minimum-Version": "6.0",
+  "X-Koma": {
+    "version": 1,
+    "sizes": [
+      "4x2",
+      "2x1",
+      "2x2",
+      "4x4"
+    ]
+  }
+}

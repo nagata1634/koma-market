@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0">
+  <kcfgfile name=""/>
+  <group name="General">
+    <entry name="pairs" type="String"><default>USD/JPY,EUR/JPY</default></entry>
+    <entry name="symbols" type="String"><default>DIA,SPY,QQQ,EWJ</default></entry>
+  </group>
+</kcfg>
