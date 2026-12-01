@@ -13,7 +13,7 @@ PlasmoidItem {
     preferredRepresentation: fullRepresentation
     property var data_: null
     property string note: ""
-    readonly property var labels: ({ "DJI.INDX": i18n("NYダウ"), "GSPC.INDX": "S&P500", "IXIC.INDX": i18n("ナスダック総合"), "N225.INDX": i18n("日経平均"), "GDAXI.INDX": i18n("ドイツ DAX"), "FTSE.INDX": i18n("英国 FTSE100"), "HSI.INDX": i18n("香港ハンセン"), "SSEC.INDX": i18n("上海総合"), "KS11.INDX": i18n("韓国 KOSPI"), "FCHI.INDX": i18n("フランス CAC40"), "STOXX50E.INDX": i18n("ユーロ STOXX50"), "AXJO.INDX": i18n("豪州 ASX200"), "NSEI.INDX": i18n("インド NIFTY50"), "TWII.INDX": i18n("台湾加権"), "USD/JPY": i18n("ドル円"), "EUR/JPY": i18n("ユーロ円"), "GBP/JPY": i18n("ポンド円"), "AUD/JPY": i18n("豪ドル円"), "CNY/JPY": i18n("人民元円") })
+    readonly property var labels: ({ "DJI.INDX": i18n("NYダウ"), "GSPC.INDX": "S&P500", "IXIC.INDX": i18n("ナスダック総合"), "N225.INDX": i18n("日経平均"), "GDAXI.INDX": i18n("ドイツ DAX"), "HSI.INDX": i18n("香港ハンセン"), "SSEC.INDX": i18n("上海総合"), "KS11.INDX": i18n("韓国 KOSPI"), "FCHI.INDX": i18n("フランス CAC40"), "STOXX50E.INDX": i18n("ユーロ STOXX50"), "AXJO.INDX": i18n("豪州 ASX200"), "NSEI.INDX": i18n("インド NIFTY50"), "TWII.INDX": i18n("台湾加権"), "USD/JPY": i18n("ドル円"), "EUR/JPY": i18n("ユーロ円"), "GBP/JPY": i18n("ポンド円"), "AUD/JPY": i18n("豪ドル円"), "CNY/JPY": i18n("人民元円") })
     readonly property var rows: data_ ? data_.fx.concat(data_.index).filter(r => r.value !== undefined) : []
     readonly property bool wantsKey: !!data_ && !data_.key && Plasmoid.configuration.symbols.trim() !== ""
     readonly property string problem: data_ && data_.fx.concat(data_.index).some(r => r.error) ? i18n("一部を取れませんでした") : ""
