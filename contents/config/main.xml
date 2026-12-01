@@ -3,6 +3,6 @@
   <kcfgfile name=""/>
   <group name="General">
     <entry name="pairs" type="String"><default>USD/JPY,EUR/JPY</default></entry>
-    <entry name="symbols" type="String"><default>DIA,SPY,QQQ,EWJ</default></entry>
+    <entry name="symbols" type="String"><default>DJI,GSPC,IXIC,N225,GDAXI,FTSE,HSI,SSEC,KS11</default></entry>
   </group>
 </kcfg>
