@@ -11,5 +11,7 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/checkout@v4
         with: { repository: nagata1634/koma, path: koma, persist-credentials: false }
-      - run: KOMA=koma ./build.sh --check && koma/koma check .
+      - uses: actions/checkout@v4
+        with: { repository: nagata1634/koma-rss, path: koma-rss, persist-credentials: false }
+      - run: KOMA=koma RSS=koma-rss ./build.sh --check && koma/koma check .
       - run: python3 -B test_market.py

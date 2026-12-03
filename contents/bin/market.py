@@ -45,7 +45,7 @@ def fx(pair):
     d = get("https://api.frankfurter.dev/v1/%s..?%s" % (date.today() - timedelta(days=35), urllib.parse.urlencode({"base": base, "symbols": quote})))
     days = sorted(d["rates"].items())
     line = [v[quote] for _, v in days]
-    return {"name": pair, "value": line[-1], "before": line[-2] if len(line) > 1 else None, "date": days[-1][0], "line": line}
+    return {"name": pair, "value": line[-1], "before": line[-2] if len(line) > 1 else None, "date": days[-1][0], "from": days[0][0], "line": line}
 
 
 def index(symbol, key):
@@ -54,7 +54,7 @@ def index(symbol, key):
     except urllib.error.HTTPError as e:
         raise Refused(str(e.code)) from None  # 元の例外には鍵の入った URL が付くので捨てる
     line = [float(r["close"]) for r in rows if r.get("close")]
-    return {"name": symbol, "value": line[-1], "before": line[-2] if len(line) > 1 else None, "date": rows[-1]["date"], "line": line}
+    return {"name": symbol, "value": line[-1], "before": line[-2] if len(line) > 1 else None, "date": rows[-1]["date"], "from": rows[0]["date"], "line": line}
 
 
 def cached(kind, name, fresh, make):
