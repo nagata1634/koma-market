@@ -1,5 +1,5 @@
 .pragma library
-// pieces/build.sh が作る。直すのは core/grid.js
+// koma の core/grid.js の写し（./koma core が作る。直すのは koma 側）
 // SPDX-FileCopyrightText: 2026 nagata1634
 // SPDX-License-Identifier: MIT
 // マス目の計算だけ。画面・窓・ウィジェットのことは知らない。入れ物は {x, y, width, height}。
