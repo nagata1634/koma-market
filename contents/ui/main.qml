@@ -96,21 +96,32 @@ PlasmoidItem {
         id: chart
         readonly property var row: root.rows[Math.min(root.pick, root.rows.length - 1)] ?? null
         spacing: Kirigami.Units.smallSpacing
-        Flow {
+        // 名前は 1 段に並べ、入りきらなければホイール（またはつまんで）横へ動かす。為替 6・指数 9 で 15 個になる（2026-12-04 本人）
+        ListView {
+            id: tabs
             Layout.fillWidth: true
-            spacing: Kirigami.Units.smallSpacing
+            Layout.preferredHeight: currentItem ? currentItem.implicitHeight : Kirigami.Units.gridUnit * 1.5
             visible: root.rows.length > 1
-            Repeater {
-                model: root.rows
-                PC.ToolButton {
-                    required property var modelData
-                    required property int index
-                    text: root.label(modelData)
-                    checkable: true
-                    checked: chart.row === modelData
-                    font: Kirigami.Theme.smallFont
-                    onClicked: root.pick = index
-                }
+            orientation: ListView.Horizontal
+            spacing: Kirigami.Units.smallSpacing
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            model: root.rows
+            currentIndex: Math.min(root.pick, root.rows.length - 1)
+            highlightFollowsCurrentItem: false
+            onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
+            delegate: PC.ToolButton {
+                required property var modelData
+                required property int index
+                text: root.label(modelData)
+                checkable: true
+                checked: chart.row === modelData
+                font: Kirigami.Theme.smallFont
+                onClicked: root.pick = index
+            }
+            WheelHandler { // 縦のホイールで横へ
+                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                onWheel: e => { tabs.contentX = Math.max(0, Math.min(tabs.contentWidth - tabs.width, tabs.contentX - (e.angleDelta.y || e.angleDelta.x))); e.accepted = true }
             }
         }
         RowLayout {
@@ -242,19 +253,20 @@ PlasmoidItem {
                 Footer { Layout.fillWidth: true }
             }
         }
-        // 一覧（行は上から詰める。最大の右側は数字だけ）
+        // 一覧（行は上から詰める。最大の右側は数字だけ）。入りきらなければホイールで縦に動かす（2026-12-04 本人）
         Component {
             id: rowList
-            ColumnLayout {
-            id: listBox
-            spacing: 2
-            Repeater {
-                model: root.rows.slice(0, Math.max(1, Math.floor(listBox.height / (full.gu * 2.6))))
-                RowLayout {
+            ListView {
+                id: listBox
+                clip: true
+                spacing: 2
+                boundsBehavior: Flickable.StopAtBounds
+                model: root.rows
+                PC.ScrollBar.vertical: PC.ScrollBar { id: vbar; policy: listBox.contentHeight > listBox.height ? PC.ScrollBar.AlwaysOn : PC.ScrollBar.AlwaysOff }
+                delegate: RowLayout {
                     required property var modelData
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: full.gu * 2.4
-                    Layout.fillHeight: false // 中の折れ線に引き伸ばされない
+                    width: ListView.view.width - (vbar.visible ? vbar.width + 2 : 0)
+                    height: full.gu * 2.4
                     spacing: Kirigami.Units.largeSpacing
                     ColumnLayout {
                         Layout.fillWidth: true
@@ -272,8 +284,6 @@ PlasmoidItem {
                         PC.Label { Layout.fillWidth: true; horizontalAlignment: Text.AlignRight; font: Kirigami.Theme.smallFont; opacity: 0.85; text: full.wide ? root.diffText(modelData) : root.diffText(modelData).replace(/^[^（]*（(.*)）$/, "$1") }
                     }
                 }
-            }
-            Item { Layout.fillHeight: true } // 行は上から詰める
             }
         }
     }
