@@ -14,11 +14,6 @@
   "X-Plasma-API-Minimum-Version": "6.0",
   "X-Koma": {
     "version": 1,
-    "sizes": [
-      "4x2",
-      "2x1",
-      "2x2",
-      "4x4"
-    ]
+    "sizes": ["4x2", "1x1", "2x2", "4x4", "6x2", "2x4", "6x4"]
   }
 }

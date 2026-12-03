@@ -7,6 +7,7 @@ import org.kde.plasma.plasmoid
 import org.kde.plasma.components as PC
 import org.kde.plasma.plasma5support as P5Support
 import org.kde.kirigami as Kirigami
+import "code/core.js" as Core
 
 PlasmoidItem {
     id: root
@@ -77,22 +78,33 @@ PlasmoidItem {
         Layout.preferredHeight: gu * 12
         Layout.minimumWidth: gu * 6
         Layout.minimumHeight: gu * 3
-        readonly property bool tiny: height < gu * 8
-        readonly property bool wide: width >= gu * 18
-        PC.Label { anchors.centerIn: parent; visible: !root.rows.length; text: root.data_ ? i18n("取れませんでした") : i18n("読んでいます") }
-        // 最小: 先頭の 1 つ
-        RowLayout {
+        // 大きさは 7 種。最小=代表 1 つの数字 / 小=代表 1 つと折れ線 / 縦長=一覧（数字だけ） / 中・横長・大・最大=一覧と折れ線
+        readonly property string size: Core.sizeName(width, height)
+        readonly property bool tiny: size === "small" || size === "tiny"
+        readonly property bool wide: !tiny && size !== "tall"
+        ColumnLayout {
+            anchors.centerIn: parent
+            width: parent.width - 16
+            visible: !root.rows.length
+            PC.Label {
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                horizontalAlignment: Text.AlignHCenter
+                text: root.data_ ? i18n("値を取れませんでした。ネットにつながっていないか、取得元が休んでいます。30分ごとに試し直します") : i18n("読んでいます")
+            }
+            PC.Button { Layout.alignment: Qt.AlignHCenter; visible: !!root.data_; icon.name: "view-refresh"; text: i18n("いま試す"); onClicked: root.refresh() }
+        }
+        // 最小・小: 先頭の 1 つ（小は下に折れ線）
+        ColumnLayout {
             anchors.fill: parent
             anchors.margins: Kirigami.Units.smallSpacing * 2
             visible: full.tiny && root.rows.length > 0
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 0
-                PC.Label { text: root.rows.length ? root.label(root.rows[0]) : ""; opacity: 0.75; font: Kirigami.Theme.smallFont }
-                PC.Label { Layout.fillWidth: true; Layout.fillHeight: true; text: root.rows.length ? root.number(root.rows[0].value) : ""; font.pixelSize: 34; minimumPixelSize: 14; fontSizeMode: Text.Fit; font.weight: Font.DemiBold; verticalAlignment: Text.AlignVCenter }
-                PC.Label { Layout.fillWidth: true; elide: Text.ElideRight; text: root.rows.length ? root.diffText(root.rows[0]) : ""; font: Kirigami.Theme.smallFont; opacity: 0.85 }
-            }
-            Spark { Layout.fillHeight: true; Layout.preferredWidth: full.width * 0.32; line: root.rows[0]?.line ?? [] }
+            spacing: 0
+            PC.Label { Layout.fillWidth: true; elide: Text.ElideRight; text: root.rows.length ? root.label(root.rows[0]) : ""; opacity: 0.75; font: Kirigami.Theme.smallFont }
+            PC.Label { Layout.fillWidth: true; text: root.rows.length ? root.number(root.rows[0].value) : ""; font.pixelSize: 34; minimumPixelSize: 12; fontSizeMode: Text.HorizontalFit; font.weight: Font.DemiBold }
+            PC.Label { Layout.fillWidth: true; elide: Text.ElideRight; visible: full.size !== "tiny"; text: root.rows.length ? root.diffText(root.rows[0]) : ""; font: Kirigami.Theme.smallFont; opacity: 0.85 }
+            Spark { visible: full.size !== "tiny"; Layout.fillWidth: true; Layout.fillHeight: true; Layout.topMargin: Kirigami.Units.smallSpacing; line: root.rows[0]?.line ?? [] }
+            Item { visible: full.size === "tiny"; Layout.fillHeight: true }
         }
         ColumnLayout {
             anchors.fill: parent
@@ -104,8 +116,8 @@ PlasmoidItem {
                 RowLayout {
                     required property var modelData
                     Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    Layout.maximumHeight: full.gu * 4
+                    Layout.preferredHeight: full.gu * 2.4
+                    Layout.fillHeight: false // 中の折れ線に引き伸ばされない
                     spacing: Kirigami.Units.largeSpacing
                     ColumnLayout {
                         Layout.fillWidth: true
@@ -124,6 +136,7 @@ PlasmoidItem {
                     }
                 }
             }
+            Item { Layout.fillHeight: true } // 行は上から詰める
             RowLayout {
                 visible: root.wantsKey
                 Layout.fillWidth: true
