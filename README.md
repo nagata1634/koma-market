@@ -7,6 +7,10 @@ Exchange rates (no key), closing values of world indices with your own key, and 
 
 ![Koma Market](store/gallery.png)
 
+Every size (columns × rows on the koma grid):
+
+![Every size](store/sizes/sizes.png)
+
 Sizes on the koma grid: 1×1, 2×2, 4×2, 4×4, 6×2, 2×4, 6×4 (columns × rows). On a normal desktop, resize it freely.
 
 - Exchange rates: [Frankfurter](https://frankfurter.dev/) (ECB reference rates, no key). Default USD/JPY, EUR/JPY, GBP/JPY, AUD/JPY.
@@ -47,6 +51,8 @@ License: MIT. A hobby project; replies may be slow.
 為替（鍵なし）・自分の鍵を入れた人だけ世界の指数の終値・選んだ配信のニュース。値だけで、助言はしません。
 
 koma のマス目での大きさ: 1×1, 2×2, 4×2, 4×4, 6×2, 2×4, 6×4（列×行）。普通のデスクトップでは自由な大きさで使えます。
+
+![大きさごとの見え方](store/sizes/sizes.png)
 
 - 為替: [Frankfurter](https://frankfurter.dev/)（欧州中央銀行の参考値、鍵なし）。はじめは ドル円・ユーロ円・ポンド円・豪ドル円
 - 指数: [EODHD](https://eodhd.com/) の自分の無料の鍵で（鍵は PC の中だけ）。はじめはダウ・S&P 500・ナスダック・日経平均・DAX・CAC 40・ハンセン・上海・KOSPI
