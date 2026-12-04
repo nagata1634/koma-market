@@ -1,0 +1,16 @@
+Exchange rates (no key), closing values of world indices with your own key, and news from feeds you choose. Values only — no advice.
+
+Made for koma, a grid desktop for KDE Plasma 6: https://store.kde.org/p/2383378 — it also works on its own as an ordinary widget.
+
+Sizes on the koma grid: 1×1, 2×2, 4×2, 6×2, 2×4, 4×4, 6×4. The large sizes (4×4, 6×4) show a big chart of the item you pick, with news below. The first picture shows every size.
+
+- Exchange rates: Frankfurter (ECB reference rates, no key). Default USD/JPY, EUR/JPY, GBP/JPY, AUD/JPY.
+- Indices: EODHD with your own free key (the key stays in your wallet on your PC). Default Dow, S&P 500, Nasdaq, Nikkei 225, DAX, CAC 40, Hang Seng, Shanghai, KOSPI.
+- News: off until you choose feeds in the settings. Official feeds of the Bank of Japan, the FSA, Japan's Ministry of Finance, the Federal Reserve and the ECB are in the list, or add any RSS/Atom address (a web-search button helps to find one). Check each source's terms yourself.
+- More rows than fit: scroll the list and the row of names with the mouse wheel.
+- Colours of the change: Japanese style by default (up red, down blue), western style (up green, down red) or none in the settings. The + / − sign always stays.
+
+Source: https://github.com/nagata1634/koma-market
+
+日本語
+koma（マス目のデスクトップ）のための駒。為替（鍵なし）・自分の鍵で世界の指数の終値・選んだ配信のニュース。値だけで、助言はしません。大・最大の大きさでは選んだ 1 つの大きな折れ線と、下にニュース（日本銀行・金融庁・財務省・米連邦準備制度・欧州中央銀行の公式の配信から選べる。はじめは出さない）。入りきらないときはホイールで動かせます。上がった・下がったの色は、はじめは日本式（上昇は赤・下落は青）で、設定で欧米式・色なしも選べます。koma が無くても普通のウィジェットとして動きます。
