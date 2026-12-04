@@ -8,7 +8,12 @@ def get(u):
     r = reply.get("index")
     if isinstance(r, Exception): raise r
     return r
-m.get = get; m.load_key = lambda: key[0]
+calls = [0]
+def load_key():
+    calls[0] += 1
+    if isinstance(key[0], Exception): raise key[0]
+    return key[0]
+m.get = get; m.load_key = load_key
 class R:
     def __init__(s, c, o): s.returncode, s.stdout = c, o
 def run(cmd, **k):
@@ -32,4 +37,16 @@ for dia, rep, want in ((None, Q, "cancelled"), ("短い", Q, "bad"), ("KEY123456
     argv.clear(); dialog[0], reply["index"] = dia, rep; assert m.setkey() == {"result": want}, want
     assert (len(argv) == 2) == (want == "ok")                                                      # 使えると確かめた時だけ保存
 assert argv[1][1] == "KEY12345678" and "KEY12345678" not in " ".join(argv[1][0])                   # 鍵は命令行に出さない
+# ウォレットがまだ開いていない（ログイン直後。2026-12-04）
+C = os.environ["XDG_CACHE_HOME"] + "/koma"
+os.environ["XDG_CACHE_HOME"] = tempfile.mkdtemp(); C = os.environ["XDG_CACHE_HOME"] + "/koma"
+key[0] = m.WalletWait(); d = m.collect("", "DJI"); assert d["wallet"] == "wait" and not d["key"] and d["index"] == []   # 印も無い: 待つ
+key[0] = "SECRETKEY1"; reply["index"] = Q; d = m.collect("", "DJI"); assert d["key"] and d["index"][0]["value"] == 400.5 and os.path.exists(C + "/market-has-key")
+key[0] = m.WalletWait(); calls[0] = 0; d = m.collect("", "DJI"); assert d["key"] and d["index"][0]["value"] == 400.5 and calls[0] == 0 and "wallet" not in d   # 控えが新しければウォレットに聞かない
+for f in os.listdir(C): os.utime(C + "/" + f, (time.time() - 90000,) * 2)
+d = m.collect("", "DJI"); assert d["key"] and d["index"][0].get("stale") and d["wallet"] == "wait"                         # 古い値を出して待つ
+assert not [f for f in os.listdir(C) if f.endswith(".fail")]                                                              # 回数を使っていないので休ませない
+key[0] = None; d = m.collect("", "DJI"); assert not d["key"] and d["index"] == [] and not os.path.exists(C + "/market-has-key")  # 鍵が消されていた
+key[0] = m.WalletWait(); assert m.collect("", "DJI")["wallet"] == "wait"
+key[0] = "SECRETKEY1"; d = m.collect("", "DJI"); assert d["key"] and not d["index"][0].get("stale")                         # 開いたら取り直す（休みに入っていない）
 print("市況の試験 合格")

@@ -19,7 +19,8 @@ PlasmoidItem {
     readonly property var feeds: { try { return JSON.parse(Plasmoid.configuration.feeds).filter(f => /^https:\/\//.test(f.url)) } catch (e) { return [] } }
     readonly property var labels: ({ "DJI.INDX": i18n("NYダウ"), "GSPC.INDX": "S&P500", "IXIC.INDX": i18n("ナスダック総合"), "N225.INDX": i18n("日経平均"), "GDAXI.INDX": i18n("ドイツ DAX"), "HSI.INDX": i18n("香港ハンセン"), "SSEC.INDX": i18n("上海総合"), "KS11.INDX": i18n("韓国 KOSPI"), "FCHI.INDX": i18n("フランス CAC40"), "STOXX50E.INDX": i18n("ユーロ STOXX50"), "AXJO.INDX": i18n("豪州 ASX200"), "NSEI.INDX": i18n("インド NIFTY50"), "TWII.INDX": i18n("台湾加権"), "USD/JPY": i18n("ドル円"), "EUR/JPY": i18n("ユーロ円"), "GBP/JPY": i18n("ポンド円"), "AUD/JPY": i18n("豪ドル円"), "CNY/JPY": i18n("人民元円") })
     readonly property var rows: data_ ? data_.fx.concat(data_.index).filter(r => r.value !== undefined) : []
-    readonly property bool wantsKey: !!data_ && !data_.key && Plasmoid.configuration.symbols.trim() !== ""
+    readonly property bool wantsKey: !!data_ && !data_.key && !data_.wallet && Plasmoid.configuration.symbols.trim() !== ""
+    readonly property bool walletWait: !!data_ && data_.wallet === "wait"
     readonly property string problem: data_ && data_.fx.concat(data_.index).some(r => r.error) ? i18n("一部を取れませんでした") : ""
     function label(r) { return labels[r.name] ?? r.name }
     function number(v) { return v.toLocaleString(Qt.locale(), "f", 2) }
@@ -66,6 +67,9 @@ PlasmoidItem {
                 if (d.result === "ok") root.refresh()
             } else if (d.fx) {
                 root.data_ = d
+                // ウォレットがまだ開いていない（ログイン直後）: 1 分ごとに 30 回まで読み直す（2026-12-04 本人）
+                if (d.wallet === "wait" && walletRetry.left > 0) { walletRetry.left--; walletRetry.restart() }
+                else if (d.wallet !== "wait") walletRetry.left = 30
             }
         }
     }
@@ -75,6 +79,7 @@ PlasmoidItem {
         function onSymbolsChanged() { root.refresh() }
         function onFeedsChanged() { root.refreshNews() }
     }
+    Timer { id: walletRetry; property int left: 30; interval: 60 * 1000; onTriggered: root.refresh() }
     Timer { interval: 30 * 60 * 1000; running: true; repeat: true; onTriggered: { root.refresh(); root.refreshNews() } }
     Component.onCompleted: { refresh(); refreshNews() }
 
@@ -195,7 +200,7 @@ PlasmoidItem {
             PC.Label { Layout.fillWidth: true; wrapMode: Text.Wrap; font: Kirigami.Theme.smallFont; textFormat: Text.StyledText; text: root.note || i18n("世界の指数も見るには、<a href=\"https://eodhd.com/register\">無料の鍵</a>を入れてください"); onLinkActivated: l => Qt.openUrlExternally(l) }
             PC.Button { text: i18n("鍵を入れる"); onClicked: root.setKey() }
         }
-        PC.Label { Layout.fillWidth: true; horizontalAlignment: Text.AlignRight; elide: Text.ElideRight; font: Kirigami.Theme.smallFont; opacity: 0.6; text: root.problem || "Frankfurter" + (root.data_?.index.length ? "・EODHD" : "") }
+        PC.Label { Layout.fillWidth: true; horizontalAlignment: Text.AlignRight; elide: Text.ElideRight; font: Kirigami.Theme.smallFont; opacity: 0.6; text: root.walletWait ? i18n("ウォレットが開くのを待っています") : root.problem || "Frankfurter" + (root.data_?.index.length ? "・EODHD" : "") }
     }
     fullRepresentation: Item {
         id: full

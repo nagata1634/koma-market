@@ -23,6 +23,10 @@ FX_FRESH, INDEX_FRESH, KEEP = 3 * 3600, 12 * 3600, 7 * 24 * 3600
 MAX_FX, MAX_INDEX, FAIL_REST = 6, 9, 3 * 3600
 
 
+class WalletWait(Exception):
+    """ウォレットがまだ開いていない・答えない（ログイン直後など。2026-12-04 本人）。鍵が無いのとは別に扱う"""
+
+
 class Refused(Exception):
     """回数の上限・鍵の誤り。文は固定（鍵を含む応答をそのまま出さない）"""
 
@@ -33,11 +37,35 @@ def get(url):
 
 
 def load_key():
+    """鍵か None（入れていない）。ウォレットが答えなければ WalletWait"""
     try:
-        r = subprocess.run(["secret-tool", "lookup", *ATTRS], capture_output=True, text=True, timeout=60)
+        r = subprocess.run(["secret-tool", "lookup", *ATTRS], capture_output=True, text=True, timeout=20)
     except (OSError, subprocess.TimeoutExpired):
-        return None
-    return r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else None
+        raise WalletWait() from None
+    if r.returncode == 0 and r.stdout.strip():
+        return r.stdout.strip()
+    if (r.stderr or "").strip():  # 見つからないだけなら何も言わない。言うのはウォレットの不調
+        raise WalletWait()
+    return None
+
+
+def cache_dir():
+    base = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "koma")
+    os.makedirs(base, mode=0o700, exist_ok=True)
+    return base
+
+
+def has_key_mark():
+    """鍵を入れてあるという印（鍵そのものではない）。ウォレットが開く前でも「鍵を入れて」と言わないため"""
+    return os.path.join(cache_dir(), "market-has-key")
+
+
+def mark_key(present):
+    p = has_key_mark()
+    if present:
+        open(p, "w").close()
+    elif os.path.exists(p):
+        os.unlink(p)
 
 
 def fx(pair):
@@ -58,9 +86,7 @@ def index(symbol, key):
 
 
 def cached(kind, name, fresh, make):
-    base = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "koma")
-    os.makedirs(base, mode=0o700, exist_ok=True)
-    path = os.path.join(base, f"market-{hashlib.sha256((kind + name).encode()).hexdigest()[:16]}.json")
+    path = os.path.join(cache_dir(), f"market-{hashlib.sha256((kind + name).encode()).hexdigest()[:16]}.json")
     old, age = None, 0.0
     try:
         with open(path) as f:
@@ -78,6 +104,10 @@ def cached(kind, name, fresh, make):
         pass
     try:
         new = make()
+    except (WalletWait, LookupError):  # 回数は使っていないので休ませない（ウォレット待ち・鍵が消えた）。古い値があれば出す
+        if old is not None and 0 <= age < KEEP:
+            return {**old, "stale": True}
+        return {"name": name, "error": "wallet"}
     except Exception as e:
         if kind == "index":
             open(rest, "w").close()
@@ -97,10 +127,35 @@ def collect(pairs, symbols):
     symbols = [s for s in symbols.upper().split(",") if re.fullmatch(r"[A-Z0-9]{1,12}(\.[A-Z]{1,6})?", s)][:MAX_INDEX]
     symbols = [s if "." in s else s + ".INDX" for s in symbols]
     out = {"fx": [cached("fx", p, FX_FRESH, lambda p=p: fx(p)) for p in pairs], "index": [], "key": False}
-    key = load_key() if symbols else None
-    if key:
-        out["key"] = True
-        out["index"] = [cached("index", s, INDEX_FRESH, lambda s=s: index(s, key)) for s in symbols]
+    if not symbols:
+        return out
+    # ウォレットは取りに行くときだけ聞く（指数は 12 時間の控えがあるので、ログイン直後はたいてい聞かずに済む）
+    got, waited = [], []
+    def need_key():
+        if not got:
+            try:
+                got.append(load_key())
+            except WalletWait:
+                waited.append(True)
+                raise
+            mark_key(bool(got[0]))
+        if not got[0]:
+            raise LookupError("no key")
+        return got[0]
+    if not os.path.exists(has_key_mark()):
+        try:
+            need_key()  # 印が無い: 鍵を入れてあるかをまず確かめる
+        except (WalletWait, LookupError):
+            pass
+        if not (got and got[0]):
+            out["wallet"] = "wait" if waited else ""
+            return out
+    out["key"] = True
+    out["index"] = [cached("index", s, INDEX_FRESH, lambda s=s: index(s, need_key())) for s in symbols]
+    if got and not got[0]:  # 鍵が消されていた
+        out["key"], out["index"] = False, []
+    if waited:
+        out["wallet"] = "wait"
     return out
 
 
@@ -121,6 +176,7 @@ def setkey():
         subprocess.run(["secret-tool", "store", "--label=Koma: EODHD key", *ATTRS], input=key, text=True, check=True, timeout=60)
     except (OSError, subprocess.SubprocessError):
         return {"result": "store"}
+    mark_key(True)
     return {"result": "ok"}
 
 
@@ -131,6 +187,7 @@ def main():
             out = setkey()
         elif what == "clearkey":
             subprocess.run(["secret-tool", "clear", *ATTRS], timeout=60)
+            mark_key(False)
             out = {"result": "ok"}
         else:
             out = collect(urllib.parse.unquote(sys.argv[2]), urllib.parse.unquote(sys.argv[3]))
