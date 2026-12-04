@@ -4,6 +4,8 @@
   <group name="General">
     <entry name="pairs" type="String"><default>USD/JPY,EUR/JPY,GBP/JPY,AUD/JPY</default></entry>
     <entry name="symbols" type="String"><default>DJI,GSPC,IXIC,N225,GDAXI,FCHI,HSI,SSEC,KS11</default></entry>
+    <!-- 上がった・下がったの色。jp＝上昇は赤・下落は青（日本の慣習。赤と緑の見分けにくい人にも区別しやすい）、west＝上昇は緑・下落は赤（欧米）、none＝色なし -->
+    <entry name="colors" type="String"><default>jp</default></entry>
     <!-- ニュースの配信 [{"name": "…", "url": "https://…"}]。はじめは空（選んだ人だけ読む。配信元の条件は使う人が確かめる） -->
     <entry name="feeds" type="String"><default>[]</default></entry>
   </group>

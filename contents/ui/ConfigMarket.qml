@@ -9,6 +9,12 @@ KCM.SimpleKCM {
     property alias cfg_pairs: pairs.text
     property alias cfg_symbols: symbols.text
     property string cfg_feeds
+    property string cfg_colors
+    readonly property var colorChoices: [
+        { key: "jp", text: i18n("日本式（上昇は赤・下落は青）") },
+        { key: "west", text: i18n("欧米式（上昇は緑・下落は赤）") },
+        { key: "none", text: i18n("色を付けない") }
+    ]
     readonly property var feeds: { try { return JSON.parse(cfg_feeds) } catch (e) { return [] } }
     function save(list) { cfg_feeds = JSON.stringify(list) }
     function add(name, url) { if (page.feeds.length < 12) save(page.feeds.filter(f => f.url !== url).concat([{ name: name || url.split("/")[2], url: url }])) }
@@ -24,6 +30,13 @@ KCM.SimpleKCM {
         QQC2.TextField { id: pairs; Kirigami.FormData.label: i18n("為替（6 つまで）:"); placeholderText: "USD/JPY,EUR/JPY"; Layout.preferredWidth: Kirigami.Units.gridUnit * 16 }
         QQC2.TextField { id: symbols; Kirigami.FormData.label: i18n("指数の記号（鍵が要る・9 つまで・空なら使わない）:"); placeholderText: "DJI,N225"; Layout.preferredWidth: Kirigami.Units.gridUnit * 16 }
         QQC2.Label { text: i18n("指数は終値です。無料の鍵は 1 日 20 回なので、1 つにつき 12 時間に 1 回だけ読みます。鍵は自分で作り、個人で見るためだけに使ってください（EODHD の条件）。"); wrapMode: Text.Wrap; Layout.maximumWidth: Kirigami.Units.gridUnit * 20 }
+
+        QQC2.ComboBox {
+            Kirigami.FormData.label: i18n("上がった・下がったの色:")
+            model: page.colorChoices.map(c => c.text)
+            currentIndex: Math.max(0, page.colorChoices.findIndex(c => c.key === page.cfg_colors))
+            onActivated: i => page.cfg_colors = page.colorChoices[i].key
+        }
 
         Kirigami.Separator { Kirigami.FormData.isSection: true; Kirigami.FormData.label: i18n("ニュース（大・最大の大きさで下に出す）") }
         Repeater {
