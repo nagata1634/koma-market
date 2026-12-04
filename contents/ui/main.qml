@@ -29,6 +29,7 @@ PlasmoidItem {
     // 上がった・下がったの色（設定 colors）。符号（+ / −）は色が無くても読めるよう必ず残す
     readonly property color upColor: Plasmoid.configuration.colors === "west" ? Kirigami.Theme.positiveTextColor : Kirigami.Theme.negativeTextColor
     readonly property color downColor: Plasmoid.configuration.colors === "west" ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.linkColor
+    readonly property font smallBold: { const f = Kirigami.Theme.smallFont; f.weight = Font.DemiBold; return f } // 小さい字のまま太く
     function tone(r) {
         const d = r ? diff(r) : null
         return Plasmoid.configuration.colors === "none" || !d ? Kirigami.Theme.textColor : d > 0 ? upColor : downColor
@@ -235,7 +236,7 @@ PlasmoidItem {
             spacing: 0
             PC.Label { Layout.fillWidth: true; elide: Text.ElideRight; text: root.rows.length ? root.label(root.rows[0]) : ""; opacity: 0.75; font: Kirigami.Theme.smallFont }
             PC.Label { Layout.fillWidth: true; text: root.rows.length ? root.number(root.rows[0].value) : ""; font.pixelSize: 34; minimumPixelSize: 12; fontSizeMode: Text.HorizontalFit; font.weight: Font.DemiBold }
-            PC.Label { Layout.fillWidth: true; elide: Text.ElideRight; visible: full.size !== "tiny"; text: root.rows.length ? root.diffText(root.rows[0]) : ""; font.pointSize: Kirigami.Theme.smallFont.pointSize; font.weight: Font.DemiBold; color: root.tone(root.rows[0]) }
+            PC.Label { Layout.fillWidth: true; elide: Text.ElideRight; visible: full.size !== "tiny"; text: root.rows.length ? root.diffText(root.rows[0]) : ""; font: root.smallBold; color: root.tone(root.rows[0]) }
             Spark { visible: full.size !== "tiny"; Layout.fillWidth: true; Layout.fillHeight: true; Layout.topMargin: Kirigami.Units.smallSpacing; line: root.rows[0]?.line ?? [] }
             Item { visible: full.size === "tiny"; Layout.fillHeight: true }
         }
@@ -296,7 +297,7 @@ PlasmoidItem {
                         Layout.preferredWidth: full.wide ? full.gu * 8 : full.gu * 6
                         spacing: 0
                         PC.Label { Layout.fillWidth: true; horizontalAlignment: Text.AlignRight; font.weight: Font.DemiBold; text: root.number(modelData.value) }
-                        PC.Label { Layout.fillWidth: true; horizontalAlignment: Text.AlignRight; font.pointSize: Kirigami.Theme.smallFont.pointSize; font.weight: Font.DemiBold; color: root.tone(modelData); text: full.wide ? root.diffText(modelData) : root.diffText(modelData).replace(/^[^（]*（(.*)）$/, "$1") }
+                        PC.Label { Layout.fillWidth: true; horizontalAlignment: Text.AlignRight; font: root.smallBold; color: root.tone(modelData); text: full.wide ? root.diffText(modelData) : root.diffText(modelData).replace(/^[^（]*（(.*)）$/, "$1") }
                     }
                 }
             }

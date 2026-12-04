@@ -148,8 +148,7 @@ def collect(pairs, symbols):
         except (WalletWait, LookupError):
             pass
         if not (got and got[0]):
-            out["wallet"] = "wait" if waited else ""
-            return out
+            return out  # 鍵を入れた印が無い人には、待たずに鍵の案内を出す（ウォレットの無い PC で待ち続けないため）
     out["key"] = True
     out["index"] = [cached("index", s, INDEX_FRESH, lambda s=s: index(s, need_key())) for s in symbols]
     if got and not got[0]:  # 鍵が消されていた
